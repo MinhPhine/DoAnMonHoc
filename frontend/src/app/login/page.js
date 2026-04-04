@@ -9,7 +9,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 
-export default function LoginPage() {
+import { Suspense } from 'react';
+
+function LoginContent() {
   const { login } = useAuth();
   const { showSuccess, showError } = useToast();
   const router = useRouter();
@@ -113,5 +115,13 @@ export default function LoginPage() {
 
       <p className="mt-8 text-sm text-secondary">Chưa có tài khoản? <Link href="/register" className="text-primary font-bold hover:underline">Đăng ký ngay</Link></p>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[80vh] flex items-center justify-center">Đang tải...</div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

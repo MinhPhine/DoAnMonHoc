@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const CommentSchema = new mongoose.Schema({
+const commentSchema = new mongoose.Schema({
   article: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Article',
@@ -14,11 +14,9 @@ const CommentSchema = new mongoose.Schema({
   content: {
     type: String,
     required: true
-  },
-  isApproved: {
-    type: Boolean,
-    default: true
   }
-}, { timestamps: true });
+}, {
+  timestamps: true
+});
 
-module.exports = mongoose.model('Comment', CommentSchema);
+module.exports = mongoose.model('Comment', commentSchema);

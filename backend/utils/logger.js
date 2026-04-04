@@ -1,4 +1,4 @@
-const SystemLog = require('../models/SystemLog');
+const SystemLog = require('../schemas/SystemLog');
 
 /**
  * Ghi một system log vào database

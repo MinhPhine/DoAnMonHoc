@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useParams } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { articleService } from '@/services/articleService';
@@ -9,8 +10,8 @@ import { useToast } from '@/context/ToastContext';
 import { Calendar, User, MessageCircle, Share2, CornerDownRight, Send } from 'lucide-react';
 import Image from 'next/image';
 
-export default function ArticleDetail({ params }) {
-  const { slug } = params;
+export default function ArticleDetail() {
+  const { slug } = useParams();
   const { user } = useAuth();
   const { showSuccess, showError } = useToast();
   
@@ -101,7 +102,7 @@ export default function ArticleDetail({ params }) {
           <div className="relative h-[500px] w-full rounded-[32px] overflow-hidden mb-12 shadow-2xl shadow-gray-200">
             <Image 
               src={article.thumbnail || 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'} 
-              alt={article.title}
+              alt={article.title || 'Bài viết'}
               fill
               className="object-cover"
             />
@@ -171,11 +172,11 @@ export default function ArticleDetail({ params }) {
                 comments.map((comment) => (
                   <div key={comment._id} className="flex gap-4 group">
                     <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-gray-200 to-gray-300 flex-shrink-0 flex items-center justify-center font-bold text-gray-500">
-                      {comment.user?.name?.charAt(0) || 'U'}
+                      {comment.user?.fullname?.charAt(0) || 'U'}
                     </div>
                     <div className="flex-1 bg-white p-5 rounded-2xl rounded-tl-none shadow-sm border border-[#E8EAED]">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[14px] font-black text-[#1D1D1F]">{comment.user?.name || 'Người dùng'}</span>
+                        <span className="text-[14px] font-black text-[#1D1D1F]">{comment.user?.fullname || 'Người dùng'}</span>
                         <span className="text-[11px] text-[#86868B] font-bold">{new Date(comment.createdAt).toLocaleDateString('vi-VN')}</span>
                       </div>
                       <p className="text-[14px] text-[#444] leading-relaxed font-medium">

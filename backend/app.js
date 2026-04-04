@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
+const createError = require('http-errors');
+const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
 const app = express();
@@ -10,21 +12,29 @@ const app = express();
 // Middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
 app.use(cors());
 app.use(morgan('dev'));
 
-// MongoDB Connection
-const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/digital_curator';
-mongoose.connect(mongoURI)
-  .then(() => console.log('✅ Connected to MongoDB'))
-  .catch(err => console.error('❌ MongoDB Connection Error:', err));
+// Static folders
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Routes
+// MongoDB Connection (Moved to app.js to match root project style but kept URI logic)
+const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/digital_curator';
+mongoose.connect(mongoURI);
+mongoose.connection.on('connected', () => {
+    console.log('✅ Connected to MongoDB');
+});
+mongoose.connection.on('error', (err) => {
+    console.error('❌ MongoDB Connection Error:', err);
+});
+
+// App Routes
 app.get('/', (req, res) => {
   res.json({ message: 'Welcome to The Digital Curator API' });
 });
 
-// App Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/products', require('./routes/products'));
@@ -42,16 +52,18 @@ app.use('/api/admin', require('./routes/admin'));
 app.use('/api/upload', require('./routes/upload'));
 app.use('/api/videos', require('./routes/videos'));
 
-// Make uploads folder static
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// catch 404 and forward to error handler
+app.use(function (req, res, next) {
+    next(createError(404));
+});
 
 // Error handling
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ error: err.message });
+  res.status(err.status || 500);
+  res.json({ 
+    message: err.message,
+    error: req.app.get('env') === 'development' ? err : {}
+  });
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server is running on port ${PORT}`);
-});
+module.exports = app;
