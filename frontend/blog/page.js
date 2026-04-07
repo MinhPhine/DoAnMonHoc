@@ -1,4 +1,5 @@
 'use client';
+// Feature: frontend-blog-ui - Built by Viet (Feature Builder)
 
 import { useState, useEffect } from 'react';
 import Header from '@/components/layout/Header';
